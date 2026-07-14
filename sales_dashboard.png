@@ -1,1 +1,388 @@
+import pandas as pd
+import matplotlib.pyplot as plt
 
+# ==========================================
+# SALES DATA USING PANDAS
+# ==========================================
+
+sales = {
+    "Month": [
+        "Jan","Feb","Mar","Apr","May","Jun",
+        "Jul","Aug","Sep","Oct","Nov","Dec"
+    ],
+
+    "Sales": [
+        12000,15000,18000,22000,25000,27000,
+        30000,32000,35000,38000,40000,45000
+    ],
+
+    "Profit": [
+        2500,3200,4100,5200,6100,6700,
+        7200,7800,8500,9100,9800,11000
+    ],
+
+    "Orders": [
+        120,145,170,210,235,260,
+        290,310,330,355,380,420
+    ],
+
+    "Customers": [
+        95,110,125,150,170,190,
+        205,220,235,250,270,290
+    ],
+
+    "Category": [
+        "Electronics","Furniture","Clothing",
+        "Electronics","Furniture","Clothing",
+        "Electronics","Furniture","Clothing",
+        "Electronics","Furniture","Clothing"
+    ],
+
+    "Region": [
+        "North","South","East",
+        "West","North","South",
+        "East","West","North",
+        "South","East","West"
+    ]
+}
+
+df = pd.DataFrame(sales)
+
+# ==========================================
+# KPI VALUES
+# ==========================================
+
+total_sales = df["Sales"].sum()
+
+total_profit = df["Profit"].sum()
+
+total_orders = df["Orders"].sum()
+
+total_customers = df["Customers"].sum()
+
+avg_order = total_sales / total_orders
+
+highest_sale = df["Sales"].max()
+
+# ==========================================
+# DASHBOARD STYLE
+# ==========================================
+
+plt.style.use("dark_background")
+
+fig = plt.figure(figsize=(20,12))
+
+fig.patch.set_facecolor("#111111")
+
+fig.suptitle(
+    "SALES ANALYTICS DASHBOARD",
+    fontsize=26,
+    fontweight="bold",
+    color="white",
+    y=0.98
+)
+
+# ==========================================
+# KPI CARDS
+# ==========================================
+
+plt.figtext(
+    0.02,0.89,
+    f"Total Sales\n${total_sales:,}",
+    fontsize=14,
+    bbox=dict(facecolor="#27ae60", boxstyle="round,pad=0.7")
+)
+
+plt.figtext(
+    0.18,0.89,
+    f"Profit\n${total_profit:,}",
+    fontsize=14,
+    bbox=dict(facecolor="#2980b9", boxstyle="round,pad=0.7")
+)
+
+plt.figtext(
+    0.34,0.89,
+    f"Orders\n{total_orders}",
+    fontsize=14,
+    bbox=dict(facecolor="#8e44ad", boxstyle="round,pad=0.7")
+)
+
+plt.figtext(
+    0.50,0.89,
+    f"Customers\n{total_customers}",
+    fontsize=14,
+    bbox=dict(facecolor="#d35400", boxstyle="round,pad=0.7")
+)
+
+plt.figtext(
+    0.66,0.89,
+    f"Avg Order\n${avg_order:.2f}",
+    fontsize=14,
+    bbox=dict(facecolor="#16a085", boxstyle="round,pad=0.7")
+)
+
+plt.figtext(
+    0.82,0.89,
+    f"Highest Sale\n${highest_sale:,}",
+    fontsize=14,
+    bbox=dict(facecolor="#c0392b", boxstyle="round,pad=0.7")
+)
+
+# ==========================================
+# CHART 1 - MONTHLY SALES TREND
+# ==========================================
+
+ax1 = plt.subplot(3,2,1)
+
+ax1.plot(
+    df["Month"],
+    df["Sales"],
+    marker="o",
+    linewidth=3,
+    color="cyan"
+)
+
+ax1.fill_between(
+    df["Month"],
+    df["Sales"],
+    alpha=0.30,
+    color="cyan"
+)
+
+ax1.set_title("Monthly Sales Trend")
+
+ax1.set_ylabel("Sales ($)")
+
+ax1.grid(alpha=0.3)
+
+ax1.tick_params(axis="x", rotation=45)
+
+# ==========================================
+# CHART 2 - CATEGORY WISE SALES
+# ==========================================
+
+category_sales = df.groupby("Category")["Sales"].sum()
+
+ax2 = plt.subplot(3,2,2)
+
+ax2.bar(
+    category_sales.index,
+    category_sales.values,
+    color=["#3498db","#2ecc71","#f39c12"]
+)
+
+ax2.set_title("Category-wise Sales")
+ax2.set_ylabel("Sales ($)")
+ax2.grid(alpha=0.3)
+
+
+# ==========================================
+# CHART 3 - REGION WISE SALES
+# ==========================================
+
+region_sales = df.groupby("Region")["Sales"].sum()
+
+ax3 = plt.subplot(3,2,3)
+
+ax3.barh(
+    region_sales.index,
+    region_sales.values,
+    color="#9b59b6"
+)
+
+ax3.set_title("Region-wise Sales")
+ax3.set_xlabel("Sales ($)")
+ax3.grid(alpha=0.3)
+
+
+# ==========================================
+# CHART 4 - MONTHLY PROFIT
+# ==========================================
+
+ax4 = plt.subplot(3,2,4)
+
+ax4.plot(
+    df["Month"],
+    df["Profit"],
+    marker="o",
+    linewidth=3,
+    color="lime"
+)
+
+ax4.fill_between(
+    df["Month"],
+    df["Profit"],
+    color="lime",
+    alpha=0.25
+)
+
+ax4.set_title("Monthly Profit")
+ax4.set_ylabel("Profit ($)")
+ax4.grid(alpha=0.3)
+ax4.tick_params(axis="x", rotation=45)
+
+
+# ==========================================
+# CHART 5 - SALES DISTRIBUTION
+# ==========================================
+
+ax5 = plt.subplot(3,2,5)
+
+ax5.pie(
+    category_sales.values,
+    labels=category_sales.index,
+    autopct="%1.1f%%",
+    startangle=90
+)
+
+ax5.set_title("Sales Distribution by Category")
+
+
+# ==========================================
+# CHART 6 - ORDERS ANALYSIS
+# ==========================================
+
+ax6 = plt.subplot(3,2,6)
+
+ax6.bar(
+    df["Month"],
+    df["Orders"],
+    color="orange"
+)
+
+ax6.set_title("Monthly Orders")
+ax6.set_ylabel("Orders")
+ax6.grid(alpha=0.3)
+ax6.tick_params(axis="x", rotation=45)
+# ==========================================
+# CUSTOMER GROWTH TREND
+# ==========================================
+
+plt.figure(figsize=(10,5))
+
+plt.style.use("dark_background")
+
+plt.plot(
+    df["Month"],
+    df["Customers"],
+    marker="o",
+    linewidth=3,
+    color="gold"
+)
+
+plt.fill_between(
+    df["Month"],
+    df["Customers"],
+    color="gold",
+    alpha=0.30
+)
+
+plt.title("Customer Growth Trend", fontsize=16)
+plt.xlabel("Month")
+plt.ylabel("Customers")
+plt.grid(alpha=0.3)
+
+plt.tight_layout()
+
+plt.show()
+
+
+# ==========================================
+# PROFIT VS SALES
+# ==========================================
+
+plt.figure(figsize=(8,6))
+
+plt.scatter(
+    df["Sales"],
+    df["Profit"],
+    s=120,
+    color="red"
+)
+
+for i in range(len(df)):
+    plt.text(
+        df["Sales"][i] + 300,
+        df["Profit"][i],
+        df["Month"][i],
+        fontsize=9
+    )
+
+plt.title("Profit vs Sales")
+plt.xlabel("Sales ($)")
+plt.ylabel("Profit ($)")
+plt.grid(alpha=0.3)
+
+plt.tight_layout()
+
+plt.show()
+
+
+# ==========================================
+# TOP PERFORMING MONTH
+# ==========================================
+
+best_month = df.loc[df["Sales"].idxmax()]
+
+print("="*60)
+print("SALES ANALYTICS SUMMARY")
+print("="*60)
+
+print(f"Top Sales Month     : {best_month['Month']}")
+print(f"Highest Sales       : ${best_month['Sales']:,}")
+print(f"Highest Profit      : ${df['Profit'].max():,}")
+print(f"Total Sales         : ${total_sales:,}")
+print(f"Total Profit        : ${total_profit:,}")
+print(f"Total Orders        : {total_orders}")
+print(f"Total Customers     : {total_customers}")
+print(f"Average Order Value : ${avg_order:.2f}")
+
+print("="*60)
+
+
+# ==========================================
+# CATEGORY SUMMARY
+# ==========================================
+
+print("\nCATEGORY WISE SALES")
+print(category_sales)
+
+print("\nREGION WISE SALES")
+print(region_sales)
+
+
+# ==========================================
+# SAVE DASHBOARD
+# ==========================================
+
+fig.savefig(
+    "sales_dashboard.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+print("\nDashboard saved as sales_dashboard.png")
+
+
+# ==========================================
+# PROJECT INFO
+# ==========================================
+
+print("\nProject Name : Sales Analytics Dashboard")
+print("Technology   : Python | Pandas | Matplotlib")
+print("Dashboard    : Successfully Generated")
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+plt.figtext(
+    0.35,
+    0.02,
+    "Developed using Python | Pandas | Matplotlib",
+    fontsize=11,
+    color="white"
+)
+
+plt.show()
